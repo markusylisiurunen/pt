@@ -62,15 +62,7 @@ deno task format
 deno task check
 ```
 
-`deno task check` checks formatting, linting, type checking (including the tool process scripts), and tests, then lints and builds the frontend. Formatting skips the centrally managed files described under Agent setup.
-
-<!-- prettier-ignore-start -->
-
-<!-- prettier-ignore-end -->
-
-<!-- prettier-ignore-start -->
-
-<!-- prettier-ignore-end -->
+`deno task check` checks formatting, linting, type checking (including the tool process scripts), and tests, then lints and builds the frontend. When changing storage, check that existing data still loads and survives an export and import.
 
 ## Documentation
 
@@ -82,10 +74,6 @@ Releases are tag based. Tags matching `v*.*.*` publish the container image and `
 
 ## Agent setup
 
-`.agents/managed.json` identifies centrally managed skills, prompts, configuration, and the marked sections in this file. Change their sources in the agents repository rather than editing managed content directly. Follow each skill's activation rules. Use `github-workflow` for Git and GitHub work.
+Change shared Cowork definitions listed in `.agents/managed.json` in the `agents` repository.
 
 `.cowork/scripts/` and `.tau/scripts/provision` are repo-owned. Keep lifecycle hooks safe for dirty, non-default worktrees and preserve Git state. Do not add recurring schedules unless requested.
-
-<!-- prettier-ignore-start -->
-
-<!-- prettier-ignore-end -->
