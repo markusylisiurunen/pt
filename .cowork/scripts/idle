@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-rm -rf web/node_modules
+if [[ ! -L web && ! -L web/node_modules && -f web/node_modules/.pt-install ]]; then
+  rm -rf web/node_modules
+fi

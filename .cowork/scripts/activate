@@ -1,5 +1,41 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-npm ci --prefix web
-deno cache main.ts
+# Let Deno check the current import graph, including the two --cached-only tools.
+if [[ -f deno.json && -f deno.lock ]]; then
+  entries=()
+  for entry in main.ts lib/agent/query_process.ts lib/agent/python_process.ts; do
+    if [[ -f $entry ]]; then
+      entries+=("$entry")
+    fi
+  done
+  if (( ${#entries[@]} )); then
+    deno cache --frozen --node-modules-dir=none "${entries[@]}"
+  fi
+fi
+
+if [[ -L web || -L web/node_modules ]]; then
+  echo 'Refusing to install through a web or web/node_modules symlink' >&2
+  exit 1
+fi
+if [[ ! -f web/package.json || ! -f web/package-lock.json ]]; then
+  exit 0
+fi
+cd web
+
+# npm rewrites its hidden lockfile when a turn changes the installed packages.
+fingerprint() {
+  node --version
+  sha256sum package.json package-lock.json node_modules/.package-lock.json
+}
+
+stamp=node_modules/.pt-install
+if [[ -f $stamp && ! -L $stamp && -f node_modules/.package-lock.json &&
+      -x node_modules/.bin/eslint && -x node_modules/.bin/tsc && -x node_modules/.bin/vite ]] &&
+    fingerprint | cmp -s - "$stamp"; then
+  exit 0
+fi
+
+rm -f "$stamp"
+npm ci --include=dev --ignore-scripts --prefer-offline --no-audit --no-fund
+fingerprint > "$stamp"

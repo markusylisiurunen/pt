@@ -1,5 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+for file in web/package.json web/package-lock.json deno.json deno.lock \
+    main.ts lib/agent/query_process.ts lib/agent/python_process.ts; do
+  if [[ ! -f $file ]]; then
+    echo "Cannot initialize PT: missing $file" >&2
+    exit 1
+  fi
+done
+if [[ -L web/dist ]]; then
+  echo 'Refusing to build through a web/dist symlink' >&2
+  exit 1
+fi
+
 "$(dirname "$0")/activate"
 npm run build --prefix web
