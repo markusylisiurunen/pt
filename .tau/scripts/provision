@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-npm ci --prefix web
-deno cache main.ts
-npm run build --prefix web
+exec .cowork/scripts/init
