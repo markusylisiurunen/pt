@@ -1,6 +1,7 @@
 ---
 target: pull-request
 triggers: [command, pull_request.ready, pull_request.updated]
+setup: false
 persona: gpt-6.1-terra-chatgpt-coder
 reasoning: medium
 ---
